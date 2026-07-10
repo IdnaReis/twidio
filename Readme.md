@@ -1,141 +1,77 @@
-# TwiDIO API
+# 🐦 TwiDIO — TDD com Node.js e TypeScript
 
-#### API desenvolvida para o projeto TwiDIO
+Projeto do desafio **"Explorando o TDD na prática com TypeScript"** do bootcamp da [DIO](https://www.dio.me/).
 
-### Arquitetura
+> Fork do projeto original de [nathsouzadev](https://github.com/nathsouzadev/twidio) (branch `savePost`), com **correção de bug nos testes de integração** — a suíte agora passa 100%.
 
-#### 📂Controllers
-> Aplica validações necessárias na requisição.
-#### 📂Services
-> Aplica regras de negócios antes de enviar ao repositório.
-#### 📂Repositories
-> Salva os dados no banco de dados.
-#### 📂Entities
-> Gerencia a estrutura das entidades da aplicação.
-#### 📂Database
-> Cria as conexões necessárias com o banco de dados.
+## ✅ Resultado dos testes
 
-#### 📂__mocks __
-> Armazena os dados e mocks utilizados nos testes unitários.
-#### 📂tests
-> Armazena as switch de testes de integração.
+Test Suites: 7 passed, 7 total
+Tests:       11 passed, 11 total
 
-```
- 📁 TwiDIO
-   |
-   |-  📁 src
-   |    |
-   |    |- 📁 __mocks_
-   |         |- 📄 getEntityManagerMock.ts
-   |         |- 📄 mockContentList.ts
-   |         |- 📄 mockRequest.ts
-   |         |- 📄 mockResponse.ts
-   |
-   |    |- 📁 database
-   |         |- 📁 migrations
-   |         |- 📄 index.ts
-   |         |- 📄 database.sqlite
-   |         |- 📄 database.test.sqlite
-   |
-   |    |- 📁 controllers
-   |         |- 📄 GetAllPostController.ts
-   |         |- 📄 MessageController.ts
-   |
-   |    |- 📁 entities
-   |         |- 📄 Post.ts
-   |
-   |    |- 📁 repositories
-   |         |- 📄 PostRepository.ts
-   |
-   |    |- 📁 services
-   |         |- 📄 GetAllPostService.ts
-   |
-   |    |- 📁 tests
-   |         |- 📄 posts.test.ts
-   |
-   |
-   |- 📄 .gitignore
-   |- 📄 package.json
-   |- 📄 app.ts
-   |- 📄 index.ts
-   |- 📄 router.ts
 
+- **Testes unitários** (`src/`) — controllers, services e repository, com mocks
+- **Teste de integração** (`tests/`) — requisição HTTP real à API com o servidor no ar
+
+## 🐛 Bug corrigido (troubleshooting)
+
+O teste de integração `tests/posts.test.ts` falhava com `AggregateError` / `ECONNRESET`. Investigação:
+
+1. O servidor subia, mas toda requisição morria com `EntityMetadataNotFoundError: No metadata for "Post" was found`
+2. Causa raiz no `ormconfig.js`: a comparação `process.env.PORT === 5001` **compara string com número** — variáveis de ambiente são sempre strings, então `"5001" === 5001` é sempre `false`
+3. Com isso, o TypeORM buscava as entidades em `build/entities/*.js` (inexistente sem build) em vez de `src/entities/*.ts`
+
+**Correção:** comparar com string — `process.env.PORT === '5001'` — nas três ocorrências do `ormconfig.js`.
+
+Bônus de compatibilidade: o script `dev` usa `export PORT=5001` (sintaxe Linux/Mac). No Windows/PowerShell, rodar:
+
+```powershell
+$env:PORT=5001; npx ts-node-dev src/index.ts
 ```
 
-### Este projeto usa
-- Node
-- Typescript
-- Jest
-- SQLite
-- TypeORM
+## 🛠️ Tecnologias
 
-### Como rodar o projeto
+- Node.js · TypeScript · Express
+- **Jest + ts-jest** — testes unitários (TDD)
+- **Supertest** — testes de integração da API
+- TypeORM + SQLite — persistência
+- ESLint · Swagger
 
-1 - Clone o repositório
+## ▶️ Como executar
 
-2 - Instale todas as dependências
+```bash
+git clone https://github.com/IdnaReis/twidio.git
+cd twidio
+git checkout savePost
+npm install
+```
 
----
-    yarn install
----
+**Testes unitários** (não precisam de servidor):
 
-4 - Acesse a rota principal
+```bash
+npm run test:unit
+```
 
-<http://localhost:5000/v1/>
+**Testes de integração** (requerem a aplicação no ar):
 
-### Testando o projeto
+```bash
+# Terminal 1 — subir o servidor (Windows/PowerShell):
+$env:PORT=5001; npx ts-node-dev src/index.ts
 
-#### Testes unitários
+# Terminal 2:
+npm run test:integration
+```
 
----
-    yarn test:unit
----
+**Suíte completa:** `npm test`
 
-#### Testes de integração
+## 📚 O que pratiquei
 
-1 - Rode a aplicação em modo de desenvolvimento
+- Princípios de TDD com TypeScript
+- Diferença prática entre testes unitários (mocks) e de integração (ambiente real)
+- Diagnóstico sistemático: leitura de stack trace, isolamento de testes, análise de configuração
+- Git avançado: fork, upstream, fetch e checkout de branch remota
 
----
-    yarn run dev
----
+## 👩‍💻 Autora da correção
 
-1 - Rode os testes de integração no repositório /tests
-
----
-    yarn test:integration
----
-
-### endpoints
-
-**_GET_** /posts
-
-Retorna todos os posts criados no banco de dados
-
-##### Exemplo
-
----
-    http://localhost:5000/v1/posts
----
-
-**_POST_** /posts (em desenvolvimento)
-
-Cria um novo post no banco de dados. Todos os campos são obrigatórios
-
-##### Exemplo
-
----
-    body {
-        author: 'author@email.com',
-        content: 'Tuite de exemplo'
-    }
----
-
-**Desafios sugeridos**
-
-- Usando os conceitos de TDD
-
-[ ] Implementar uma rota que retorne todos os posts de um usuário
-
-[ ] Implementar uma rota que permita excluir um post
-
-### Happy hacking!
+**Idna Reis** — QA com 18 anos de experiência em validação de sistemas, em transição para automação de testes.
+[GitHub](https://github.com/IdnaReis)
